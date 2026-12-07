@@ -1,0 +1,19 @@
+# Python / virtual environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Trained model binaries & temporary outputs
+models/*.joblib
+results/dataset.csv

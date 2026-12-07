@@ -1,0 +1,245 @@
+{
+  "backend": "LightGBM",
+  "dataset": {
+    "balkancom2022_train_samples": 54000,
+    "balkancom2022_test_samples": 54000,
+    "topology_nodes": 14,
+    "topology_links": 22
+  },
+  "metrics": {
+    "backend": "LightGBM",
+    "osnr_r2": 0.6861312464112985,
+    "osnr_rmse_db": 3.6683318410556307,
+    "osnr_mae_db": 2.8303650373609033,
+    "q10_safety_coverage": 0.9017962962962963,
+    "interval_80_coverage": 0.7747962962962963,
+    "interval_mean_width_db": 8.620101666455886,
+    "point_admit_violation_rate": 0.09264900662251656,
+    "safe_admit_violation_rate": 0.026655405405405404,
+    "clf_accuracy": 0.8617407407407407,
+    "clf_precision": 0.8923093220338983,
+    "clf_recall": 0.9464494382022471,
+    "clf_f1": 0.9185823336968375,
+    "clf_roc_auc": 0.8801265523358959,
+    "confusion_matrix": [
+      [
+        4417,
+        5083
+      ],
+      [
+        2383,
+        42117
+      ]
+    ]
+  },
+  "baselines": [
+    {
+      "model": "Linear (Ridge + Logistic)",
+      "osnr_r2": 0.6817400186691727,
+      "osnr_rmse_db": 3.6939038820049985,
+      "clf_accuracy": 0.864,
+      "clf_f1": 0.92
+    },
+    {
+      "model": "sklearn HistGradientBoosting",
+      "osnr_r2": 0.6885516985812754,
+      "osnr_rmse_db": 3.6541599841757293,
+      "clf_accuracy": 0.8611111111111112,
+      "clf_f1": 0.9176728869374314
+    },
+    {
+      "model": "LightGBM",
+      "osnr_r2": 0.6865833999196782,
+      "osnr_rmse_db": 3.6656886233439105,
+      "clf_accuracy": 0.8618148148148148,
+      "clf_f1": 0.9186259541984733
+    }
+  ],
+  "feature_importances": {
+    "constellation": 0.15638709677419355,
+    "total_len_km": 0.1032258064516129,
+    "volume_gbps": 0.08064516129032258,
+    "traffic_l": 0.06770967741935484,
+    "mean_link_km": 0.06416129032258064,
+    "inv_guardband_sum": 0.06093548387096774,
+    "traffic_r": 0.059032258064516126,
+    "neighbor_traffic_sum": 0.058193548387096776,
+    "constellation_l": 0.057709677419354836,
+    "constellation_r": 0.0542258064516129,
+    "guardband_r": 0.05119354838709678,
+    "guardband_l": 0.05109677419354839,
+    "n_hops": 0.040677419354838706,
+    "min_link_km": 0.024451612903225808,
+    "bits_per_symbol": 0.022161290322580646,
+    "n_spans": 0.018935483870967742,
+    "min_guardband": 0.014903225806451613,
+    "max_link_km": 0.01435483870967742
+  },
+  "latency_benchmark": {
+    "n": 500,
+    "ml_single_ms": 1.2251830000022892,
+    "ml_batch_per_lightpath_ms": 0.024655916000483558
+  },
+  "arno_hardware_metrics": {
+    "train_samples": 10305,
+    "test_samples": 4418,
+    "rx_osnr_r2": 0.3251977755286587,
+    "rx_osnr_rmse_db": 3.7754307001228646,
+    "rx_log10_ber_r2": 0.45226557139805046,
+    "rx_log10_ber_rmse": 1.2439069138639656,
+    "failure_accuracy": 0.9549569941149841,
+    "failure_f1": 0.7871657754010695
+  },
+  "rsa": {
+    "mean": [
+      {
+        "offered_load_erlang": 40.0,
+        "blocking_probability": 0.0,
+        "accepted_tbps": 460.95,
+        "throughput_ratio": 1.0,
+        "avg_bits_per_symbol": 5.5655,
+        "avg_predicted_margin_db": 5.60352424948572
+      },
+      {
+        "offered_load_erlang": 70.0,
+        "blocking_probability": 0.0,
+        "accepted_tbps": 460.95,
+        "throughput_ratio": 1.0,
+        "avg_bits_per_symbol": 5.547,
+        "avg_predicted_margin_db": 5.581703539449274
+      },
+      {
+        "offered_load_erlang": 100.0,
+        "blocking_probability": 0.0,
+        "accepted_tbps": 460.95,
+        "throughput_ratio": 1.0,
+        "avg_bits_per_symbol": 5.5515,
+        "avg_predicted_margin_db": 5.552463454586864
+      },
+      {
+        "offered_load_erlang": 130.0,
+        "blocking_probability": 0.0025,
+        "accepted_tbps": 459.6,
+        "throughput_ratio": 0.998262380538662,
+        "avg_bits_per_symbol": 5.542355889724311,
+        "avg_predicted_margin_db": 5.544941880230047
+      },
+      {
+        "offered_load_erlang": 160.0,
+        "blocking_probability": 0.0135,
+        "accepted_tbps": 454.15,
+        "throughput_ratio": 0.9866391483814904,
+        "avg_bits_per_symbol": 5.573238722757223,
+        "avg_predicted_margin_db": 5.724533781398217
+      },
+      {
+        "offered_load_erlang": 200.0,
+        "blocking_probability": 0.0505,
+        "accepted_tbps": 431.5,
+        "throughput_ratio": 0.9489773477017814,
+        "avg_bits_per_symbol": 5.515007898894154,
+        "avg_predicted_margin_db": 5.671749843325715
+      }
+    ],
+    "risk_aware": [
+      {
+        "offered_load_erlang": 40.0,
+        "blocking_probability": 0.025,
+        "accepted_tbps": 446.95,
+        "throughput_ratio": 0.9735351775212372,
+        "avg_bits_per_symbol": 4.548205128205129,
+        "avg_predicted_margin_db": 3.8585868338029394
+      },
+      {
+        "offered_load_erlang": 70.0,
+        "blocking_probability": 0.0245,
+        "accepted_tbps": 448.25,
+        "throughput_ratio": 0.9736099044309297,
+        "avg_bits_per_symbol": 4.549461814454126,
+        "avg_predicted_margin_db": 3.7792673606944427
+      },
+      {
+        "offered_load_erlang": 100.0,
+        "blocking_probability": 0.0255,
+        "accepted_tbps": 442.45,
+        "throughput_ratio": 0.9727382653622073,
+        "avg_bits_per_symbol": 4.5546434068753205,
+        "avg_predicted_margin_db": 3.8416616430060824
+      },
+      {
+        "offered_load_erlang": 130.0,
+        "blocking_probability": 0.0265,
+        "accepted_tbps": 445.1,
+        "throughput_ratio": 0.9698224207430003,
+        "avg_bits_per_symbol": 4.522342064714946,
+        "avg_predicted_margin_db": 3.82865347001635
+      },
+      {
+        "offered_load_erlang": 160.0,
+        "blocking_probability": 0.03,
+        "accepted_tbps": 449.1,
+        "throughput_ratio": 0.9686185700420575,
+        "avg_bits_per_symbol": 4.588144329896907,
+        "avg_predicted_margin_db": 3.8502799183308936
+      },
+      {
+        "offered_load_erlang": 200.0,
+        "blocking_probability": 0.0885,
+        "accepted_tbps": 417.25,
+        "throughput_ratio": 0.9133194702856517,
+        "avg_bits_per_symbol": 4.688425671969282,
+        "avg_predicted_margin_db": 3.6667571085399207
+      }
+    ],
+    "fixed_qpsk": [
+      {
+        "offered_load_erlang": 40.0,
+        "blocking_probability": 0.024,
+        "accepted_tbps": 446.25,
+        "throughput_ratio": 0.9727520435967303,
+        "avg_bits_per_symbol": 1.9298155737704918,
+        "avg_predicted_margin_db": 8.793578410915647
+      },
+      {
+        "offered_load_erlang": 70.0,
+        "blocking_probability": 0.029,
+        "accepted_tbps": 446.95,
+        "throughput_ratio": 0.9659606656580938,
+        "avg_bits_per_symbol": 1.9376930998970134,
+        "avg_predicted_margin_db": 8.946554481049596
+      },
+      {
+        "offered_load_erlang": 100.0,
+        "blocking_probability": 0.029,
+        "accepted_tbps": 444.3,
+        "throughput_ratio": 0.9679738562091503,
+        "avg_bits_per_symbol": 1.9376930998970134,
+        "avg_predicted_margin_db": 8.937462557749068
+      },
+      {
+        "offered_load_erlang": 130.0,
+        "blocking_probability": 0.0295,
+        "accepted_tbps": 442.6,
+        "throughput_ratio": 0.967431693989071,
+        "avg_bits_per_symbol": 1.938176197836167,
+        "avg_predicted_margin_db": 8.977873317045253
+      },
+      {
+        "offered_load_erlang": 160.0,
+        "blocking_probability": 0.044,
+        "accepted_tbps": 433.9,
+        "throughput_ratio": 0.9539408596240518,
+        "avg_bits_per_symbol": 1.9492677824267783,
+        "avg_predicted_margin_db": 8.97154696994719
+      },
+      {
+        "offered_load_erlang": 200.0,
+        "blocking_probability": 0.0615,
+        "accepted_tbps": 429.15,
+        "throughput_ratio": 0.937111038322961,
+        "avg_bits_per_symbol": 1.9435269046350558,
+        "avg_predicted_margin_db": 9.05856488320629
+      }
+    ]
+  }
+}
