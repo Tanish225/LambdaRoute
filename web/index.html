@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LambdaRoute — Optical QoT &amp; RSA Explorer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.3px; }
+    .brand span { color: var(--muted); font-size: 0.85rem; }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    main { max-width: 1260px; margin: 20px auto; padding: 0 20px 40px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .form-row { margin-bottom: 11px; }
+    .form-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-row label strong { color: var(--text); }
+    select, input[type="range"], input[type="number"] {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.88rem;
+    }
+    input[type="range"] { padding: 0; accent-color: var(--accent); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button:disabled { opacity: 0.55; cursor: wait; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.28rem; font-weight: 700; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.18); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.4); }
+    .badge.bad { background: rgba(239, 68, 68, 0.18); color: var(--bad); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    svg.topo {
+      width: 100%;
+      height: auto;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    .node-circle { cursor: pointer; transition: r 0.12s; }
+    .node-circle:hover { stroke: #fff; stroke-width: 2.5px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .gallery img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .error-msg { color: var(--bad); font-size: 0.86rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>LambdaRoute</h1>
+      <span>Probabilistic LightGBM QoT Estimator &amp; Dynamic WDM RSA</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="explorer">Lightpath QoT Explorer</button>
+      <button class="tab-btn" data-tab="rsa">Dynamic RSA Simulator</button>
+      <button class="tab-btn" data-tab="benchmarks">Benchmarks &amp; Charts</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: LIGHTPATH QOT EXPLORER -->
+    <section id="tab-explorer" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Lightpath Parameters</h2>
+          <div class="two-col">
+            <div class="form-row">
+              <label>Source Node</label>
+              <select id="srcNode"></select>
+            </div>
+            <div class="form-row">
+              <label>Destination Node</label>
+              <select id="dstNode"></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label>K-Shortest Path</label>
+            <select id="pathSelect"></select>
+          </div>
+
+          <div class="two-col">
+            <div class="form-row">
+              <label>Modulation</label>
+              <select id="constellation">
+                <option value="2">BPSK (2)</option>
+                <option value="4">QPSK (4)</option>
+                <option value="8">8QAM (8)</option>
+                <option value="16" selected>16QAM (16)</option>
+                <option value="32">32QAM (32)</option>
+                <option value="64">64QAM (64)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Traffic (Gbps) <strong id="volLabel">200</strong></label>
+              <input id="volume" type="range" min="50" max="500" step="50" value="200" />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="form-row">
+              <label>Left Guardband (GHz) <strong id="gbLLabel">25</strong></label>
+              <input id="gbL" type="range" min="12.5" max="125" step="12.5" value="25" />
+            </div>
+            <div class="form-row">
+              <label>Right Guardband (GHz) <strong id="gbRLabel">25</strong></label>
+              <input id="gbR" type="range" min="12.5" max="125" step="12.5" value="25" />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="form-row">
+              <label>Left Neighbor (Gbps) <strong id="trLLabel">200</strong></label>
+              <input id="trL" type="range" min="50" max="500" step="50" value="200" />
+            </div>
+            <div class="form-row">
+              <label>Right Neighbor (Gbps) <strong id="trRLabel">200</strong></label>
+              <input id="trR" type="range" min="50" max="500" step="50" value="200" />
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="form-row">
+              <label>Left Neighbor Mod</label>
+              <select id="coL">
+                <option value="2">BPSK</option><option value="4">QPSK</option>
+                <option value="8">8QAM</option><option value="16" selected>16QAM</option>
+                <option value="32">32QAM</option><option value="64">64QAM</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Right Neighbor Mod</label>
+              <select id="coR">
+                <option value="2">BPSK</option><option value="4">QPSK</option>
+                <option value="8">8QAM</option><option value="16" selected>16QAM</option>
+                <option value="32">32QAM</option><option value="64">64QAM</option>
+              </select>
+            </div>
+          </div>
+          <div id="predictError" class="error-msg"></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="card">
+            <h2>14-Node, 22-Link Optical Backbone</h2>
+            <svg id="topoSvg" class="topo" viewBox="0 0 600 360"></svg>
+            <div class="hint">Tip: Click any two nodes on the map to set Source (blue) and Destination (amber).</div>
+          </div>
+
+          <div class="card">
+            <h2>QoT Prediction &amp; Conformal Margin</h2>
+            <div class="kpis" id="qotKpis"></div>
+            <h2 style="margin-top: 8px;">Modulation Sweep (Same Path &amp; Spectrum Neighbors)</h2>
+            <svg id="sweepSvg" class="topo" viewBox="0 0 640 210"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DYNAMIC RSA SIMULATOR -->
+    <section id="tab-rsa" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>RSA Simulation Settings</h2>
+          <div class="form-row">
+            <label>Offered Load (Erlangs) <strong id="rsaLoadLabel">120</strong></label>
+            <input id="rsaLoad" type="range" min="20" max="240" step="10" value="120" />
+          </div>
+          <div class="form-row">
+            <label>Requests <strong id="rsaReqLabel">500</strong></label>
+            <input id="rsaReqs" type="range" min="100" max="2000" step="100" value="500" />
+          </div>
+          <div class="form-row">
+            <label>Wavelengths per Link <strong id="rsaWlLabel">40</strong></label>
+            <input id="rsaWls" type="range" min="16" max="64" step="4" value="40" />
+          </div>
+          <div class="form-row">
+            <label>QoT Admission Mode</label>
+            <select id="rsaMode">
+              <option value="risk_aware" selected>Risk-Aware ML (Conformal q10 >= 0 dB)</option>
+              <option value="mean">Point-Estimate ML (mean >= 0 dB)</option>
+              <option value="fixed_qpsk">Conservative Fixed QPSK/BPSK</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
+            <button id="runRsaBtn" class="primary">Run Simulation</button>
+            <button id="compareRsaBtn" class="secondary">Compare All 3 Modes</button>
+          </div>
+          <div id="rsaStatus" class="hint"></div>
+        </div>
+
+        <div class="card">
+          <h2>RSA Results on 14-Node Backbone</h2>
+          <div class="kpis" id="rsaKpis">
+            <div class="kpi"><div class="label">Status</div><div class="val" style="font-size:1rem;">Click Run Simulation</div></div>
+          </div>
+          <table id="rsaTable" style="display:none;">
+            <thead>
+              <tr>
+                <th>Mode</th>
+                <th>Load (Erl)</th>
+                <th>Blocking Prob.</th>
+                <th>Accepted (Tbps)</th>
+                <th>Avg Bits/Sym</th>
+                <th>Avg Margin (dB)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BENCHMARKS & CHARTS -->
+    <section id="tab-benchmarks" class="tab-panel">
+      <div class="card">
+        <h2>Verified Pipeline Metrics (BalkanCom 2022 + ARNO Testbed)</h2>
+        <div class="kpis" id="summaryKpis"></div>
+        <div class="gallery" id="chartGallery"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = { topo: null, clickNextDst: false };
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function bindRangeLabel(inputId, labelId) {
+      const el = document.getElementById(inputId);
+      const lbl = document.getElementById(labelId);
+      el.addEventListener("input", () => { lbl.textContent = el.value; });
+    }
+    bindRangeLabel("volume", "volLabel");
+    bindRangeLabel("gbL", "gbLLabel");
+    bindRangeLabel("gbR", "gbRLabel");
+    bindRangeLabel("trL", "trLLabel");
+    bindRangeLabel("trR", "trRLabel");
+    bindRangeLabel("rsaLoad", "rsaLoadLabel");
+    bindRangeLabel("rsaReqs", "rsaReqLabel");
+    bindRangeLabel("rsaWls", "rsaWlLabel");
+
+    function renderTopology(selectedNodes = []) {
+      const svg = document.getElementById("topoSvg");
+      const { nodes, edges } = state.topo;
+      const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
+      const activePairs = new Set();
+      for (let i = 0; i < selectedNodes.length - 1; i++) {
+        const a = Math.min(selectedNodes[i], selectedNodes[i + 1]);
+        const b = Math.max(selectedNodes[i], selectedNodes[i + 1]);
+        activePairs.add(`${a}-${b}`);
+      }
+      const src = Number(document.getElementById("srcNode").value);
+      const dst = Number(document.getElementById("dstNode").value);
+
+      let html = "";
+      for (const e of edges) {
+        const a = nodeMap[e.u], b = nodeMap[e.v];
+        const key = `${Math.min(e.u, e.v)}-${Math.max(e.u, e.v)}`;
+        const active = activePairs.has(key);
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
+          stroke="${active ? "#38bdf8" : "#475569"}" stroke-width="${active ? 4 : 1.6}" stroke-opacity="${active ? 0.95 : 0.7}" />`;
+        if (active) {
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          html += `<rect x="${mx - 18}" y="${my - 9}" width="36" height="16" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="0.8"/>`;
+          html += `<text x="${mx}" y="${my + 3}" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">${e.length_km}km</text>`;
+        }
+      }
+
+      for (const n of nodes) {
+        let fill = "#334155";
+        if (n.id === src) fill = "#38bdf8";
+        else if (n.id === dst) fill = "#f59e0b";
+        else if (selectedNodes.includes(n.id)) fill = "#0284c7";
+        const textColor = (n.id === src || n.id === dst) ? "#0f172a" : "#f8fafc";
+        html += `<g class="node-g" data-id="${n.id}">
+          <circle class="node-circle" cx="${n.x}" cy="${n.y}" r="14" fill="${fill}" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" fill="${textColor}" font-size="11" font-weight="700" pointer-events="none">${n.id}</text>
+        </g>`;
+      }
+      svg.innerHTML = html;
+
+      svg.querySelectorAll(".node-g").forEach((g) => {
+        g.addEventListener("click", () => {
+          const id = Number(g.dataset.id);
+          const srcEl = document.getElementById("srcNode");
+          const dstEl = document.getElementById("dstNode");
+          if (!state.clickNextDst) {
+            if (id !== Number(dstEl.value)) srcEl.value = id;
+            state.clickNextDst = true;
+          } else {
+            if (id !== Number(srcEl.value)) dstEl.value = id;
+            state.clickNextDst = false;
+          }
+          document.getElementById("pathSelect").value = "0";
+          refreshPrediction();
+        });
+      });
+    }
+
+    function renderSweep(sweep, selectedOrder) {
+      const svg = document.getElementById("sweepSvg");
+      const vals = sweep.flatMap((s) => [s.osnr_q10_db, s.osnr_q90_db, 0]);
+      const minV = Math.min(-10, ...vals) - 1;
+      const maxV = Math.max(15, ...vals) + 1;
+      const xOf = (v) => 110 + ((v - minV) / (maxV - minV)) * 500;
+      const zeroX = xOf(0);
+
+      let html = `<line x1="${zeroX}" y1="14" x2="${zeroX}" y2="184" stroke="#ef4444" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+      html += `<text x="${zeroX}" y="12" text-anchor="middle" fill="#fca5a5" font-size="10">0 dB threshold</text>`;
+
+      sweep.forEach((s, i) => {
+        const y = 32 + i * 26;
+        const x1 = xOf(s.osnr_q10_db);
+        const x2 = xOf(s.osnr_q90_db);
+        const xm = xOf(s.osnr_margin_db);
+        const highlight = s.order === selectedOrder;
+        const barColor = s.risk_aware_feasible ? "#22c55e" : (s.point_feasible ? "#f59e0b" : "#ef4444");
+        html += `<text x="14" y="${y + 4}" fill="${highlight ? "#38bdf8" : "#cbd5e1"}" font-size="11" font-weight="${highlight ? "700" : "500"}">${s.name}</text>`;
+        html += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${barColor}" stroke-width="${highlight ? 6 : 4}" stroke-linecap="round" opacity="0.75"/>`;
+        html += `<circle cx="${xm}" cy="${y}" r="${highlight ? 5 : 4}" fill="#f8fafc" stroke="${barColor}" stroke-width="2"/>`;
+        html += `<text x="${x2 + 6}" y="${y + 4}" fill="#94a3b8" font-size="10">${s.osnr_margin_db >= 0 ? "+" : ""}${s.osnr_margin_db.toFixed(1)} dB</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    async function refreshPrediction() {
+      const errEl = document.getElementById("predictError");
+      errEl.textContent = "";
+      const payload = {
+        src: Number(document.getElementById("srcNode").value),
+        dst: Number(document.getElementById("dstNode").value),
+        path_idx: Number(document.getElementById("pathSelect").value || 0),
+        constellation: Number(document.getElementById("constellation").value),
+        volume_gbps: Number(document.getElementById("volume").value),
+        guardband_l: Number(document.getElementById("gbL").value),
+        guardband_r: Number(document.getElementById("gbR").value),
+        traffic_l: Number(document.getElementById("trL").value),
+        traffic_r: Number(document.getElementById("trR").value),
+        constellation_l: Number(document.getElementById("coL").value),
+        constellation_r: Number(document.getElementById("coR").value),
+      };
+      const res = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error || "Prediction failed";
+        return;
+      }
+
+      const pathSel = document.getElementById("pathSelect");
+      const prevIdx = String(data.selected_path.index);
+      pathSel.innerHTML = data.paths.map((p) =>
+        `<option value="${p.index}">Path ${p.index + 1}: [${p.nodes.join(" → ")}] (${p.total_len_km} km)</option>`
+      ).join("");
+      pathSel.value = prevIdx;
+
+      renderTopology(data.selected_path.nodes);
+      renderSweep(data.modulation_sweep, payload.constellation);
+
+      const s = data.selected;
+      const badge = (ok) => `<span class="badge ${ok ? "ok" : "bad"}">${ok ? "FEASIBLE" : "INFEASIBLE"}</span>`;
+      document.getElementById("qotKpis").innerHTML = `
+        <div class="kpi"><div class="label">Path Length</div><div class="val">${data.selected_path.total_len_km} km</div></div>
+        <div class="kpi"><div class="label">Expected Margin</div><div class="val">${s.osnr_margin_db >= 0 ? "+" : ""}${s.osnr_margin_db.toFixed(2)} dB</div></div>
+        <div class="kpi"><div class="label">80% Conformal CI</div><div class="val" style="font-size:1.05rem;">[${s.osnr_q10_db.toFixed(2)}, ${s.osnr_q90_db.toFixed(2)}]</div></div>
+        <div class="kpi"><div class="label">P(Feasible)</div><div class="val">${(s.p_feasible * 100).toFixed(1)}%</div></div>
+        <div class="kpi"><div class="label">Point Verdict</div><div class="val">${badge(s.point_feasible)}</div></div>
+        <div class="kpi"><div class="label">Risk-Aware (q10)</div><div class="val">${badge(s.risk_aware_feasible)}</div></div>
+      `;
+    }
+
+    async function runRsa(modes) {
+      const btn1 = document.getElementById("runRsaBtn");
+      const btn2 = document.getElementById("compareRsaBtn");
+      const status = document.getElementById("rsaStatus");
+      btn1.disabled = btn2.disabled = true;
+      status.textContent = "Running discrete-event RSA simulation...";
+      const rows = [];
+      for (const mode of modes) {
+        const res = await fetch("/api/rsa", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode,
+            offered_load_erlang: Number(document.getElementById("rsaLoad").value),
+            n_requests: Number(document.getElementById("rsaReqs").value),
+            n_wavelengths: Number(document.getElementById("rsaWls").value),
+          }),
+        });
+        rows.push(await res.json());
+      }
+      btn1.disabled = btn2.disabled = false;
+      status.textContent = `Completed ${rows.length} simulation(s).`;
+
+      const first = rows[0];
+      document.getElementById("rsaKpis").innerHTML = `
+        <div class="kpi"><div class="label">Blocking Prob.</div><div class="val">${(first.blocking_probability * 100).toFixed(2)}%</div></div>
+        <div class="kpi"><div class="label">Accepted Traffic</div><div class="val">${first.accepted_tbps.toFixed(1)} Tbps</div></div>
+        <div class="kpi"><div class="label">Avg Spectral Eff.</div><div class="val">${first.avg_bits_per_symbol.toFixed(2)} b/sym</div></div>
+        <div class="kpi"><div class="label">Avg Margin</div><div class="val">${first.avg_predicted_margin_db.toFixed(2)} dB</div></div>
+      `;
+      const tbl = document.getElementById("rsaTable");
+      tbl.style.display = "table";
+      tbl.querySelector("tbody").innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${r.mode}</strong></td>
+          <td>${r.offered_load_erlang}</td>
+          <td>${(r.blocking_probability * 100).toFixed(2)}%</td>
+          <td>${r.accepted_tbps.toFixed(2)}</td>
+          <td>${r.avg_bits_per_symbol.toFixed(2)}</td>
+          <td>${r.avg_predicted_margin_db.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function init() {
+      const topoRes = await fetch("/api/topology");
+      state.topo = await topoRes.json();
+      const opts = state.topo.nodes.map((n) => `<option value="${n.id}">Node ${n.id}</option>`).join("");
+      document.getElementById("srcNode").innerHTML = opts;
+      document.getElementById("dstNode").innerHTML = opts;
+      document.getElementById("srcNode").value = "1";
+      document.getElementById("dstNode").value = "14";
+
+      ["srcNode", "dstNode", "pathSelect", "constellation", "volume", "gbL", "gbR", "trL", "trR", "coL", "coR"]
+        .forEach((id) => document.getElementById(id).addEventListener("change", refreshPrediction));
+      await refreshPrediction();
+
+      document.getElementById("runRsaBtn").addEventListener("click", () => {
+        runRsa([document.getElementById("rsaMode").value]);
+      });
+      document.getElementById("compareRsaBtn").addEventListener("click", () => {
+        runRsa(["mean", "risk_aware", "fixed_qpsk"]);
+      });
+
+      const sumRes = await fetch("/api/summary");
+      const sumJson = await sumRes.json();
+      if (sumJson.available) {
+        const m = sumJson.data.metrics;
+        const hw = sumJson.data.arno_hardware_metrics;
+        document.getElementById("summaryKpis").innerHTML = `
+          <div class="kpi"><div class="label">OSNR Margin R²</div><div class="val">${m.osnr_r2.toFixed(4)}</div></div>
+          <div class="kpi"><div class="label">Conformal q10 Cov.</div><div class="val">${(m.q10_safety_coverage * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">Violation (Mean -> q10)</div><div class="val">${(m.point_admit_violation_rate * 100).toFixed(1)}% → ${(m.safe_admit_violation_rate * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">Feasibility F1 / AUC</div><div class="val">${m.clf_f1.toFixed(3)} / ${m.clf_roc_auc.toFixed(3)}</div></div>
+          <div class="kpi"><div class="label">Batch Latency</div><div class="val">${sumJson.data.latency_benchmark.ml_batch_per_lightpath_ms.toFixed(3)} ms</div></div>
+          ${hw ? `<div class="kpi"><div class="label">ARNO Failure Acc</div><div class="val">${(hw.failure_accuracy * 100).toFixed(1)}%</div></div>` : ""}
+        `;
+        const charts = [
+          "qot_regression.png",
+          "confusion_matrix.png",
+          "feature_importance.png",
+          "arno_hardware_telemetry.png",
+          "rsa_blocking_and_capacity.png",
+        ];
+        document.getElementById("chartGallery").innerHTML = charts
+          .map((c) => `<img src="/results/${c}" alt="${c}" loading="lazy" />`)
+          .join("");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

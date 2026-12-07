@@ -102,6 +102,8 @@ LambdaRoute/
 ├── benchmark.py            # Single vs. batched ML inference latency benchmark
 ├── plots.py                # Chart generation into results/
 ├── main.py                 # End-to-end training, evaluation, hardware validation & RSA pipeline
+├── gui.py                  # Lightweight interactive web UI (zero extra dependencies)
+├── web/index.html          # Single-page topology, QoT explorer & RSA dashboard
 ├── check_lightpath.py      # CLI for single multi-hop lightpath QoT checks
 ├── Makefile                # Setup, download, train, test, lint shortcuts
 └── pyproject.toml          # Ruff & pytest configuration
@@ -141,6 +143,9 @@ python main.py --quick
 
 # Inspect a single 3-hop 16QAM lightpath
 python check_lightpath.py --links 160 240 160 --constellation 16 --volume 200
+
+# Launch the interactive web GUI (opens http://127.0.0.1:8000)
+python gui.py
 ```
 
 ---

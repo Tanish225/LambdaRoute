@@ -77,8 +77,8 @@
   },
   "latency_benchmark": {
     "n": 500,
-    "ml_single_ms": 1.2251830000022892,
-    "ml_batch_per_lightpath_ms": 0.024655916000483558
+    "ml_single_ms": 1.314386750018457,
+    "ml_batch_per_lightpath_ms": 0.025693500007037073
   },
   "arno_hardware_metrics": {
     "train_samples": 10305,

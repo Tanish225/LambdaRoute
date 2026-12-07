@@ -1,6 +1,6 @@
 PYTHON ?= .venv/bin/python
 
-.PHONY: setup download train quick test lint
+.PHONY: setup download train quick gui test lint
 
 setup:
 	python3 -m venv .venv
@@ -15,6 +15,9 @@ train:
 
 quick:
 	$(PYTHON) main.py --quick
+
+gui:
+	$(PYTHON) gui.py
 
 test:
 	.venv/bin/pytest -v
