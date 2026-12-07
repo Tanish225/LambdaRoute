@@ -126,7 +126,15 @@ pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 2. Run Tests, Pipeline, and Lightpath CLI
+### 2. Interactive Web GUI (`python gui.py`)
+
+LambdaRoute includes a zero-extra-dependency web dashboard (`gui.py` + `web/index.html`, built on Python's standard `http.server`):
+
+* **Lightpath QoT Explorer:** Click any two nodes on the interactive **14-node, 22-link SVG backbone** to pick Source/Destination, compare $K=3$ shortest paths, tune modulation (`BPSK`–`64QAM`), traffic (`50–500 Gbps`), and adjacent-channel guardbands/interference, and view live expected OSNR margin, 80% conformal CI (`[q10, q90]`), $P(\text{feasible})$, and a **Modulation Sweep** chart across all 6 modulation orders.
+* **Dynamic RSA Simulator:** Run live discrete-event WDM RSA simulations across offered loads (Erlangs), wavelengths, and admission modes (`risk_aware`, `mean`, `fixed_qpsk`) or compare all three side by side.
+* **Benchmarks & Charts:** Inspect held-out BalkanCom 2022 + ARNO testbed KPIs and all generated evaluation charts.
+
+### 3. Run Tests, Pipeline, and Lightpath CLI
 
 ```bash
 # Re-download datasets if needed (already included in data/)
